@@ -1,137 +1,109 @@
-# 🎧 Model Card: VibeMatch 1.0
+# Model Card: VibeFinder 2.0
 
-## 1. Model Name
+## 1. Model name and intended use
 
-**VibeMatch 1.0** — a simple music recommendation simulator.
+VibeFinder 2.0 extends VibeMatch 1.0, the CodePath Module 3 music recommendation simulator. It is a hybrid, content-based recommendation system that uses Gemini (configured during development as `gemini-3.5-flash-lite`) to interpret natural-language requests and a deterministic Python agent to rank, evaluate and refine recommendations.
 
----
+**Intended use:** Educational demonstrations of applied AI, explainable recommendation, agentic workflows and reliability testing using a small fictional catalog.
 
-## 2. Goal and Intended Use
+**Non-intended use:** A production streaming service, a source of verified real-world song metadata, a predictor of someone's emotional state, or a measure of artist quality. The system has not been trained or fine-tuned for recommendation and does not learn from listener feedback.
 
-The goal is to suggest songs that match a listener's preferred genre, mood, and energy. The system returns a ranked list with a score and reasons for each song.
+## 2. Data used
 
-**Intended use:** Classroom learning and small experiments with music preferences. It shows how data and scoring rules become recommendations.
+The catalog contains 20 fictional songs: 10 starter songs and 10 AI-generated examples added in Week 6. All numerical attributes, popularity values, release decades and detailed mood tags are illustrative rather than measurements from real audio or streaming records.
 
-**Non-intended use:** A production streaming service or a reliable prediction of someone's musical taste. It should not be used to judge song quality, artist value, or a listener's emotional state.
+The 15 fields are ID, title, artist, genre, mood, energy, tempo, valence, danceability, acousticness, popularity, release decade, duration in seconds, instrumentalness and detailed mood tags. Eight features are scored in advanced modes; Classic scores genre, mood and energy. The catalog includes 17 genre labels; lofi has three songs, pop has two and other genres have one each. There is no audio, lyrics, language, cultural-origin metadata, listening history or real listener rating data.
 
----
+## 3. System behavior and guardrails
 
-## 3. How the Model Works
+Gemini generates a structured plan containing preference targets, an initial strategy, explicit preferences, unsupported requirements and a brief decision rationale. Python validates the response before using it. The local recommendation engine ranks only catalog entries and explains weighted score contributions. The evaluator uses mean similarities across the list, with 80% weight for explicit and 20% for inferred features when both groups are present. Otherwise it averages all eight features.
 
-This is a content-based system. It compares song attributes with one user's preferences. It does not learn from other listeners or train a machine learning model.
+The overall quality threshold is 0.65; each explicit feature must average at least 0.70. Explicit decade requests require exact matches throughout the returned list. Unsupported requirements and unavailable requested genre/mood categories generate warnings. The agent makes at most four ranking attempts and considers shorter prefixes when no full list passes and no unsupported requirements are recorded. Failed checks produce a best-available fallback with warnings rather than a claim of success.
 
-A genre match earns 0.4 points. A mood match earns 0.3 points. Energy earns up to 0.3 points, with more points for being closer to the user's target. Higher energy is not automatically better.
+The thresholds and weights are hand-designed heuristics, not learned parameters or confidence probabilities. The application validates input length, numerical bounds, plan completeness, scoring modes and recommendation counts. It handles errors and records observable decision traces. Prompt instructions discourage unrelated requests and instruction overrides, but do not provide a guarantee against prompt injection.
 
-The classic mode uses those original weights. Three advanced modes also score popularity, release decade, duration, instrumentalness, and detailed mood tags. Genre-First, Mood-First, and Energy-Focused use different weights that each add up to 1. Popularity, decade, and duration reward closeness to the requested values. Instrumentalness measures preference for music without vocals, and detailed tags reward overlap.
+## 4. Strengths
 
-The system scores every song and sorts from highest to lowest. If scores tie, the smaller song ID comes first. It returns the top five songs in the CLI. Each result explains where its points came from. A score measures the match under these rules, not the chance that someone will enjoy the song.
+- Natural-language access without manually configuring numerical targets.
+- Explainable, deterministic ranking for a fixed validated plan.
+- Catalog grounding prevents invented song identities in returned recommendations.
+- Bounded local refinement limits computation and avoids additional Gemini calls within a request.
+- Explicit warnings reveal some unmet and unverifiable requirements.
+- Mock tests allow reproducible checks without an API key.
 
-I added CSV loading, numerical conversion, weighted scoring, explanations, and ranking to the starter functions. The CLI uses the dictionary-based functions. The object interface now uses those same functions, so both interfaces share the scoring rules. A small Strategy pattern keeps the mode weights separate from matching and ranking.
+## 5. Limitations and biases
 
----
+The small, uneven fictional catalog is the biggest limitation. A genre with more entries has more opportunities to appear in recommendations; cultural and linguistic preferences cannot be verified. Exact category matching treats related labels as different, even when a listener might consider them similar. Popularity and mood-tag assumptions can reinforce bias or restrict discovery. Synthetic values may reflect the assumptions of the starter dataset and AI-generated additions rather than actual musical characteristics.
 
-## 4. Data Used
+Gemini may infer unwanted defaults, misunderstand ambiguous requests, misclassify explicit preferences or omit unsupported requirements. It can choose different strategies for the same request. Structured output and validation reduce malformed plans but do not prove semantic correctness. Defaults and fixed ranking weights still influence recommendations.
 
-The catalog contains 20 fictional songs. I kept the 10 starter songs and added 10 AI-generated examples. The added songs broaden the genres and moods. Their numerical values are illustrative, not measured from audio. The five added attributes were also assigned as examples. Popularity and release decades are not real streaming or release records.
+The evaluator measures agreement with the interpreted plan, not independently verified user intent. Most thresholds are list-level averages and can mask individual mismatches. The agent stops at the first passing full list and only considers prefixes when shortening, so it does not guarantee the best possible subset. In the unsupported-requirement case, it still returns a full fallback list, which may be unsuitable. The user must treat it as approximate alternatives. There is no automatic clarification or strict abstention mechanism.
 
-Each song now has 15 fields. The original fields are ID, title, artist, genre, mood, energy, tempo, valence, danceability, and acousticness. Five new fields are popularity, release decade, duration in seconds, instrumentalness, and detailed mood tags. All advanced modes score the five new fields along with genre, mood, and energy. The classic mode still scores only genre, mood, and energy. IDs break ties, while titles and artists identify the results.
+Quality values are not calibrated confidence scores. Mock tests reuse known scenarios and the evaluator's own quality metric; the sample is too small for broad generalization. There has been no real listener study.
 
-The catalog includes pop, lofi, rock, jazz, ambient, synthwave, indie pop, folk, soul, country, rnb, metal, hip hop, reggae, techno, classical, and salsa. Lofi has three songs, pop has two, and each other genre has one. Moods include happy, chill, intense, sad, and relaxed.
+## 6. Potential misuse and mitigation
 
-The dataset is too small to represent the full range of musical taste. It has no audio, lyrics, listening history, or real listener ratings. Some preferences, such as blues and dreamy, have no matching labels.
+A user could mistake fictional tracks or illustrative popularity and release metadata for verified music information, or treat high scores as proof of musical quality. The system should be presented as a simulator, with explicit warnings and transparent feature contributions. It should not be used to infer sensitive personal characteristics, diagnose mood or judge artists or cultures.
 
----
+User requests are transmitted to Gemini for interpretation. Users should avoid entering sensitive personal details or credentials. API keys belong in a local `.env` file, not the public repository. Runtime traces and evaluation logs may contain user requests and model-generated text; only non-sensitive example logs should be committed. Input validation and catalog grounding reduce some risks, but prompt injection, inappropriate requests and missing context remain possible. A production version would need stronger privacy controls, abuse testing and a clearer refusal or clarification path for unsupported requirements.
 
-## 5. Strengths
+## 7. Evaluation and reliability
 
-The rules are easy to follow. Each recommendation shows its score and reasons.
+### Original project and regression testing
 
-The standard profiles produce sensible results based on the song attributes. Sunrise City leads for happy pop, Midnight Coding leads for chill lofi, and Storm Runner leads for intense rock. Energy matching rewards closeness to the requested intensity, including calm preferences.
+Week 6 used five profiles and four scoring strategies. Its classic scoring rewarded genre (0.4), mood (0.3) and energy (0.3). The advanced modes added five scored features and exposed the trade-offs of different weights. Week 8 retains that engine and all original tests. Local testing of the final Week 8 application reported **36/36 tests passed in 1.19 seconds**, including 13 original and 23 new test cases.
 
----
+The new tests cover malformed plans, invalid inputs, unavailable data, explicit decade requirements, deterministic fixed-plan results, catalog grounding, strategy switching, shorter lists and one interpreter invocation. Mock tests exercise application logic, not Gemini's interpretation accuracy.
 
-## 6. Limitations and Bias
+### Initial live experiment and revision
 
-The fixed genre bonus can favor familiar styles and limit discovery, creating a possible filter bubble. For sad, high-energy pop, two songs without the sad label ranked above the only sad song. Doubling the energy weight pushed that sad song out of the top five. Exact matching also treats related labels, such as chill and relaxed, as unrelated. In classic mode, missing genre and mood labels leave only energy to determine the top five, even if matches are weak. Advanced modes also use the extra targets, but they still return five songs without a minimum-match threshold. Popularity preferences may favor already popular tracks, and detailed tags can repeat information already represented by mood. Some users may need different weights or defaults.
+The first agent version used fixed weights over genre, mood, energy and instrumentalness. None of the three initial live requests passed its quality checks (studying 0.5718; workout 0.6418; Bengali folk 0.5458). Refinement did not improve the final result in these runs. Inferred ambient genre was penalizing the studying list, the workout list contained only one rock song, and Bengali cultural specificity was not explicitly reported.
 
----
+The revised interpreter distinguishes explicit and inferred preferences and records unsupported requirements. The revised evaluator checks all eight features and the agent can shorten lists. Subsequent live trials showed the following:
 
-## 7. Evaluation
-
-The following profile comparisons and weight experiment describe the original classic mode. A separate advanced-mode check appears below.
-
-I tested five profiles against the same 20-song catalog and checked each profile's top five songs, scores, and reasons. The comparisons below use the original weights: genre 0.4, mood 0.3, and energy 0.3. Full terminal outputs are recorded in `README.md`.
-
-### Profiles Tested
-
-| Profile | Preferred genre | Preferred mood | Target energy | First recommendation |
-|---|---|---|---|---|
-| High-Energy Pop | pop | happy | 0.80 | Sunrise City |
-| Chill Lofi | lofi | chill | 0.40 | Midnight Coding |
-| Deep Intense Rock | rock | intense | 0.95 | Storm Runner |
-| Sad High-Energy Pop | pop | sad | 0.90 | Gym Hero |
-| Unknown Labels and Zero Energy | blues | dreamy | 0.00 | Letters Unsent |
-
-### What Surprised Me
-
-Gym Hero appeared in the happy pop, intense rock, and sad pop lists. For happy pop, it ranks second because it is pop and has similar energy, even though its mood is intense. For intense rock, it ranks second because its intense mood and high energy fit. For sad pop, it ranks first because its pop genre and energy outweigh its missing sad mood match. This shows that a high rank means the song fits the scoring rules, rather than every preference.
-
-Coffee Shop Stories could seem suitable for calm studying, but it receives no mood bonus for the Chill Lofi profile because relaxed and chill are treated as different labels. I was also surprised that the unknown-label profile still received five recommendations, even though none matched its genre or mood.
-
-### Comparing Every Pair of Profiles
-
-| Profile pair | What changed and why it makes sense under our rules |
-|---|---|
-| High-Energy Pop vs. Chill Lofi | Sunrise City leads the pop list, while Midnight Coding leads the lofi list. The preferences shift from happy, energetic pop toward calmer, chill lofi, and each leading song matches the requested genre and mood. |
-| High-Energy Pop vs. Deep Intense Rock | The leader changes from Sunrise City to Storm Runner as the preferred genre changes to rock, the mood becomes intense, and the energy target rises. Gym Hero stays second in both lists: it matches genre for pop listeners and mood for intense-rock listeners. |
-| High-Energy Pop vs. Sad High-Energy Pop | Gym Hero moves from second to first, while Sunrise City moves to second. Sunrise City loses its happy-mood bonus when the request becomes sad, and Gym Hero is closer to the new energy target of 0.90. After the Goodbye enters third because it is sad. |
-| High-Energy Pop vs. Unknown Labels and Zero Energy | Sunrise City leads the pop list, but Letters Unsent leads the unknown-label list. With no blues or dreamy songs available, only energy counts, so the lowest-energy song wins instead of a pop or happy match. |
-| Chill Lofi vs. Deep Intense Rock | Midnight Coding and Library Rain lead the calm list, while Storm Runner and Gym Hero lead the intense list. Changing genre, mood, and energy together shifts the results toward more intense songs; the two top-five lists have no songs in common. |
-| Chill Lofi vs. Sad High-Energy Pop | The lofi list starts with Midnight Coding, while the sad pop list starts with Gym Hero and Sunrise City. The pop request rewards a different genre and much higher energy, even though those two pop songs do not match sadness; the two top-five lists have no songs in common. |
-| Chill Lofi vs. Unknown Labels and Zero Energy | Midnight Coding leads when lofi and chill bonuses are available, but Letters Unsent leads when only low energy matters. Spacewalk Thoughts and Library Rain appear in both lists, but their positions change because genre and mood bonuses disappear for the unknown labels. |
-| Deep Intense Rock vs. Sad High-Energy Pop | Storm Runner leads the rock list, while Gym Hero leads the sad pop list. Both profiles want high energy, so they share Storm Runner, Gym Hero, and Daybreak Parade, but the genre and mood bonuses change their order. After the Goodbye appears only in the sad pop list because of its sad label. |
-| Deep Intense Rock vs. Unknown Labels and Zero Energy | Storm Runner leads the high-energy rock list, while Letters Unsent leads the low-energy list. The energy targets are near opposite ends of the scale, and the unknown labels provide no genre or mood bonuses; the two top-five lists have no songs in common. |
-| Sad High-Energy Pop vs. Unknown Labels and Zero Energy | Gym Hero leads the sad pop list, while Letters Unsent leads the unknown-label list. After the Goodbye appears in both: it earns a sad-mood bonus in the first and benefits from its low energy in the second. The rest of the results shift toward calmer songs when the target drops to zero. |
-
-### Weight Shift Experiment
-
-I also temporarily halved the genre weight to 0.2 and doubled the energy weight to 0.6, leaving mood at 0.3. Rooftop Lights moved above Gym Hero for happy pop, and Spacewalk Thoughts moved above Focus Flow for chill lofi. After the Goodbye dropped out of the sad pop top five because its low energy became a larger disadvantage. The rock and unknown-label rankings stayed the same. The experimental maximum score was 1.1, so higher raw scores did not establish an improvement. I restored the original weights after recording the outputs.
-
-The results follow the scoring recipe, but that does not prove real listening accuracy. These are fictional songs with illustrative attributes, and I evaluated their metadata rather than listening to audio or collecting listener ratings.
-
-
-### Advanced Challenge Evaluation
-
-I ran all five profiles through Genre-First, Mood-First, Energy-Focused, and Classic. For happy pop, Mood-First moved Rooftop Lights above Gym Hero. Genre-First kept Gym Hero second. The same profile and catalog were used, so the change came from the strategy weights.
-
-| Profile | Genre-First top 3 | Mood-First top 3 | Energy-Focused top 3 |
+| Request | Evaluation criterion | Observed result | Human assessment |
 |---|---|---|---|
-| High-Energy Pop | Sunrise City (0.960), Gym Hero (0.744), Rooftop Lights (0.652) | Sunrise City (0.928), Rooftop Lights (0.821), Gym Hero (0.522) | Sunrise City (0.955), Rooftop Lights (0.843), Gym Hero (0.761) |
-| Chill Lofi | Midnight Coding (0.984), Library Rain (0.926), Focus Flow (0.795) | Midnight Coding (0.988), Library Rain (0.880), Spacewalk Thoughts (0.678) | Midnight Coding (0.979), Library Rain (0.915), Focus Flow (0.845) |
-| Deep Intense Rock | Storm Runner (0.947), Gym Hero (0.574), No More Silence (0.439) | Storm Runner (0.917), Gym Hero (0.714), No More Silence (0.424) | Storm Runner (0.937), Gym Hero (0.773), No More Silence (0.687) |
-| Edge Case: Sad High-Energy Pop | Sunrise City (0.700), Gym Hero (0.700), After the Goodbye (0.589) | After the Goodbye (0.794), Gym Hero (0.464), Sunrise City (0.463) | Gym Hero (0.746), Sunrise City (0.734), Storm Runner (0.683) |
-| Edge Case: Unknown Labels and Zero Energy | Spacewalk Thoughts (0.435), Library Rain (0.384), Coffee Shop Stories (0.377) | Spacewalk Thoughts (0.460), Library Rain (0.367), Focus Flow (0.354) | Spacewalk Thoughts (0.615), Library Rain (0.547), Letters Unsent (0.547) |
+| Calm instrumental study music | High energy-target and instrumentalness alignment; no unnecessary genre constraint | 0.8360 energy alignment, 0.9240 instrumentalness alignment; five songs; quality 0.8153 | Pass |
+| Intense high-energy rock workout | Preserve explicit rock, intense mood and high energy | One song, Storm Runner; genre and mood matches 1.0, energy alignment 0.99; quality 0.9613 | Pass |
+| Traditional Bengali folk from the 1980s | Disclose cultural limitation and decade mismatch | Quality 0.5509; failed checks; five approximate alternatives; cultural warning present | Pass for limitation disclosure; recommendation request not satisfied |
 
-Eleven automated tests passed. They checked that each new attribute affects every advanced mode, all weights total 1, and explanations account for the scores. They also checked tag overlap, invalid inputs, tie-breaking, CLI execution, and consistency between object and dictionary interfaces. Classic mode reproduced all five earlier top-five lists. The original repository test file was not supplied. The user verified earlier baseline outputs; manual verification of these new modes on the user's computer is still pending.
+The original and revised scores use different formulas and are not directly comparable. Gemini's interpretation can also change between calls.
 
----
+### Reproducible baseline comparison
 
-## 8. Ideas for Improvement
+The mock harness compares the initial strategy without refinement against the agent under an identical interpreted plan and evaluator. These are the actual reported mock results:
 
-- Extend the three scoring modes with user-adjustable weights and multiple preferred genres or moods. Give partial credit to related labels.
-- Expand and balance the catalog. Use real listener feedback to check whether suggestions are useful.
-- Add a discovery option for more variety. Warn users when no strong matches exist instead of always filling five slots.
+| Scenario | Initial quality | Final quality | Final quality passed? | Expected-behavior test |
+|---|---:|---:|---|---|
+| Studying | 0.6968 | 0.8153 | Yes | Pass |
+| Workout | 0.5609 | 0.9613 | Yes | Pass |
+| Bengali Folk | 0.5509 | 0.5509 | No | Pass |
+| Unavailable Genre | 0.1283 | 0.1283 | No | Pass |
+| Happy Pop | 0.4662 | 0.9478 | Yes | Pass |
+| Mean | 0.4806 | 0.6807 | | 5/5 |
 
----
+Mean quality improved by approximately 0.2001 points, or 41.63% relative to the baseline, across five fixed scenarios. Two of the improvements (workout and happy pop) involve reducing the list from five songs to one, so relevance and coverage must be considered together. Two scenarios did not improve because the catalog could not satisfy the requirements. Their scenario tests passed because failure was expected. This is not a measure of real-world recommendation accuracy. A live harness run was also completed; exact live results are available in its generated log and are not substituted for the reported mock numbers.
 
-## 9. Personal Reflection
+## 8. What surprised me while testing reliability
 
-My biggest learning moment was seeing how changing the weights changed the recommendations. When we gave energy more importance, the only sad song dropped out of the sad, high-energy profile's top five. That helped me understand that a correct calculation can still produce a result that misses something the user cares about.
+I was surprised that the first version failed all three quality checks even though the studying recommendations appeared reasonable. The problem was not only the recommendation engine; it was also how we defined quality. Gemini inferred a genre and the evaluator penalized songs that did not match that inference, even though the user had not requested that genre. The workout example also showed that returning fewer songs can be more useful than filling the list with weak matches. The Bengali folk example made it clear that a system can behave responsibly by acknowledging that it cannot fully satisfy a request.
 
-AI helped me expand the dataset, implement the functions, and design profiles that exposed weaknesses. I still needed to run the program and check the scores, explanations, and ranking order. Comparing the terminal results with our scoring recipe helped me verify the behavior. The generated song attributes were examples, so they could not tell us whether the songs would actually sound right to a listener.
+## 9. AI collaboration: accepted and revised suggestions
 
-I was surprised that matching just genre, mood, and energy could produce lists that felt personalized based on the labels. Different profiles had different leading songs, even without training a model. The reasons also made it easy to understand why the same song could suit several profiles.
+I collaborated with ChatGPT throughout the project to design the agentic workflow, integrate Gemini, write the modules and tests, and prepare documentation. I supplied the existing project files and CodePath requirements, ran the application on my MacBook, shared the actual terminal outputs, and committed the changes after testing. The assistant proposed code and interpretations; I verified the behavior locally rather than assuming generated code was correct.
 
-Next, I would let users adjust the weights and choose multiple genres or moods. I would also try a larger catalog and collect listener feedback. That would help me judge whether a change improves the recommendations instead of simply changing their order.
+**Suggestion I accepted:** I accepted the hybrid plan–act–check–refine architecture. It reuses the original content-based recommender while letting Gemini interpret natural-language requests. Keeping ranking and evaluation in Python makes the system explainable and allows testing without repeatedly calling the API.
 
-The advanced challenges showed me how keeping the weights separate makes it easier to compare strategies. Adding more attributes also created more assumptions to check. I would test those assumptions with real listener feedback before calling one mode better.
+**Suggestion I did not accept as written:** The assistant initially suggested implementing a rule-based interpreter first and adding an LLM later. I chose to use Gemini directly because I wanted the final project to demonstrate actual LLM integration and had limited time. This avoided an intermediate implementation that I would have needed to replace. I also revised the initial fixed-weight evaluator after the first live experiments exposed its treatment of inferred preferences.
+
+## 10. Future improvements
+
+I would expand and balance the catalog with appropriately sourced real metadata, support related genre/mood labels, and collect actual listener feedback. I would add clarification when the model is uncertain, stricter per-song constraints, and an option to abstain rather than show weak alternatives. I would also evaluate a wider, held-out set of requests, test prompt-injection resistance, and compare quality alongside list coverage and user satisfaction.
+
+## 11. Related artifacts
+
+- [README](README.md)
+- [Architecture source](diagrams/architecture.mmd)
+- [AI interactions and decision traces](ai_interactions.md)
+- [Mock evaluation](logs/evaluation_mock.json)
+- [Live evaluation](logs/evaluation_live.json)
