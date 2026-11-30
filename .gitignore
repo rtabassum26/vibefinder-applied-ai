@@ -13,3 +13,10 @@ venv/
 
 # Pytest cache
 .pytest_cache/
+
+# API credentials
+.env
+.env.*
+
+# Allow example configuration
+!.env.example
