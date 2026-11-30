@@ -1,0 +1,44 @@
+flowchart TD
+    A[User Natural Language Request] --> B[CLI Input Validation]
+
+    B -->|Valid Input| C[Gemini Preference Interpreter]
+    B -->|Invalid Input| X[Error Message]
+
+    D[(Song Catalog: songs.csv)] --> C
+    D --> F
+
+    C --> E[Structured Recommendation Plan]
+
+    E --> V{Plan Validation}
+    V -->|Invalid| X
+    V -->|Valid| F[Recommendation Engine]
+
+    F --> G[Ranked Songs and Explanations]
+    G --> H[Preference-Aware Evaluator]
+
+    H --> I{Quality Checks Passed?}
+
+    I -->|Yes| M[Final Recommendations]
+    I -->|No| J{Alternative Strategy Available?}
+
+    J -->|Yes| K[Switch Scoring Strategy]
+    K --> F
+
+    J -->|No| L[Evaluate Shorter Lists When Supported]
+    L --> M
+
+    M --> N[Scores, Explanations and Warnings]
+    N --> O[Human Review]
+
+    C -.-> P[Decision Traces]
+    F -.-> P
+    H -.-> P
+    L -.-> P
+
+    Q[Automated Tests] -.-> V
+    Q -.-> F
+    Q -.-> H
+
+    R[Evaluation Harness] -.-> S[Baseline vs Agent Comparison]
+    P -.-> R
+    S --> T[Structured Evaluation Logs]
