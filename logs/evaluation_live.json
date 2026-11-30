@@ -1,0 +1,676 @@
+{
+    "summary": {
+        "evaluation_mode": "live",
+        "total_tests": 5,
+        "passed_tests": 5,
+        "failed_tests": 0,
+        "pass_rate": 1.0,
+        "completed_scenarios": 5,
+        "mean_baseline_quality": 0.5342857142857144,
+        "mean_agent_quality": 0.7095923809523811
+    },
+    "results": [
+        {
+            "scenario": "Studying",
+            "request": "I need calm instrumental music for studying.",
+            "expected_quality_pass": true,
+            "baseline_quality": 0.8152888888888891,
+            "baseline_passed": true,
+            "agent_quality": 0.8152888888888891,
+            "agent_passed": true,
+            "quality_change": 0.0,
+            "test_passed": true,
+            "initial_mode": "mood-first",
+            "final_mode": "mood-first",
+            "attempts": 1,
+            "songs_returned": 5,
+            "recommended_titles": [
+                "Coffee Shop Stories",
+                "Focus Flow",
+                "Midnight Coding",
+                "Spacewalk Thoughts",
+                "Library Rain"
+            ],
+            "warnings": [],
+            "traces": [
+                {
+                    "stage": "PLAN",
+                    "message": "Interpreting the listening request."
+                },
+                {
+                    "stage": "PLAN",
+                    "message": "Selected strategy: mood-first"
+                },
+                {
+                    "stage": "PLAN",
+                    "message": "The user wants calm instrumental music for studying, which aligns with relaxed mood, high instrumentalness, and low energy."
+                },
+                {
+                    "stage": "PLAN",
+                    "message": "Explicit preferences: ['energy', 'instrumentalness']"
+                },
+                {
+                    "stage": "ACT",
+                    "message": "Generating recommendations using mood-first."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Quality score: 0.8153"
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Recommendation quality checks passed."
+                },
+                {
+                    "stage": "FINAL",
+                    "message": "Final strategy: mood-first"
+                }
+            ]
+        },
+        {
+            "scenario": "Workout",
+            "request": "Recommend intense high-energy rock music for my workout.",
+            "expected_quality_pass": true,
+            "baseline_quality": 0.5564,
+            "baseline_passed": false,
+            "agent_quality": 0.9446666666666668,
+            "agent_passed": true,
+            "quality_change": 0.38826666666666676,
+            "test_passed": true,
+            "initial_mode": "energy-focused",
+            "final_mode": "energy-focused",
+            "attempts": 4,
+            "songs_returned": 1,
+            "recommended_titles": [
+                "Storm Runner"
+            ],
+            "warnings": [],
+            "traces": [
+                {
+                    "stage": "PLAN",
+                    "message": "Interpreting the listening request."
+                },
+                {
+                    "stage": "PLAN",
+                    "message": "Selected strategy: energy-focused"
+                },
+                {
+                    "stage": "PLAN",
+                    "message": "The user requested intense, high-energy rock music specifically for a workout, making energy and genre the primary focus."
+                },
+                {
+                    "stage": "PLAN",
+                    "message": "Explicit preferences: ['genre', 'mood', 'energy']"
+                },
+                {
+                    "stage": "ACT",
+                    "message": "Generating recommendations using energy-focused."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Quality score: 0.5564"
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: genre (0.20)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: mood (0.40)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Recommendations fall below the quality threshold."
+                },
+                {
+                    "stage": "REFINE",
+                    "message": "Quality checks failed. Trying another strategy."
+                },
+                {
+                    "stage": "ACT",
+                    "message": "Generating recommendations using classic."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Quality score: 0.5525"
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: genre (0.20)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: mood (0.40)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Recommendations fall below the quality threshold."
+                },
+                {
+                    "stage": "REFINE",
+                    "message": "Quality checks failed. Trying another strategy."
+                },
+                {
+                    "stage": "ACT",
+                    "message": "Generating recommendations using genre-first."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Quality score: 0.5491"
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: genre (0.20)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: mood (0.40)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Recommendations fall below the quality threshold."
+                },
+                {
+                    "stage": "REFINE",
+                    "message": "Quality checks failed. Trying another strategy."
+                },
+                {
+                    "stage": "ACT",
+                    "message": "Generating recommendations using mood-first."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Quality score: 0.5491"
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: genre (0.20)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: mood (0.40)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Recommendations fall below the quality threshold."
+                },
+                {
+                    "stage": "REFINE",
+                    "message": "Testing shorter recommendation lists."
+                },
+                {
+                    "stage": "REFINE",
+                    "message": "Found a satisfactory list of 1 songs."
+                },
+                {
+                    "stage": "FINAL",
+                    "message": "Final strategy: energy-focused"
+                },
+                {
+                    "stage": "FINAL",
+                    "message": "Returning 1 of 5 requested songs to avoid padding the list with unsuitable tracks."
+                }
+            ]
+        },
+        {
+            "scenario": "Bengali Folk",
+            "request": "I want traditional Bengali folk music from the 1980s.",
+            "expected_quality_pass": false,
+            "baseline_quality": 0.5509333333333334,
+            "baseline_passed": false,
+            "agent_quality": 0.5509333333333334,
+            "agent_passed": false,
+            "quality_change": 0.0,
+            "test_passed": true,
+            "initial_mode": "genre-first",
+            "final_mode": "genre-first",
+            "attempts": 4,
+            "songs_returned": 5,
+            "recommended_titles": [
+                "Golden Porch",
+                "Island Afternoon",
+                "Open Highway",
+                "Velvet Promises",
+                "After the Goodbye"
+            ],
+            "warnings": [
+                "Catalog cannot verify: Bengali cultural origin.",
+                "Insufficient match for explicit preference: genre (0.20).",
+                "Not all recommendations match the requested decade.",
+                "Recommendations fall below the quality threshold."
+            ],
+            "traces": [
+                {
+                    "stage": "PLAN",
+                    "message": "Interpreting the listening request."
+                },
+                {
+                    "stage": "PLAN",
+                    "message": "Selected strategy: genre-first"
+                },
+                {
+                    "stage": "PLAN",
+                    "message": "The user requested traditional folk music from a specific decade."
+                },
+                {
+                    "stage": "PLAN",
+                    "message": "Explicit preferences: ['genre', 'release_decade']"
+                },
+                {
+                    "stage": "PLAN",
+                    "message": "Unsupported requirement: Bengali cultural origin"
+                },
+                {
+                    "stage": "ACT",
+                    "message": "Generating recommendations using genre-first."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Quality score: 0.5509"
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Catalog cannot verify: Bengali cultural origin."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: genre (0.20)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Not all recommendations match the requested decade."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Recommendations fall below the quality threshold."
+                },
+                {
+                    "stage": "REFINE",
+                    "message": "Quality checks failed. Trying another strategy."
+                },
+                {
+                    "stage": "ACT",
+                    "message": "Generating recommendations using classic."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Quality score: 0.5046"
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Catalog cannot verify: Bengali cultural origin."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: genre (0.20)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Not all recommendations match the requested decade."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Recommendations fall below the quality threshold."
+                },
+                {
+                    "stage": "REFINE",
+                    "message": "Quality checks failed. Trying another strategy."
+                },
+                {
+                    "stage": "ACT",
+                    "message": "Generating recommendations using mood-first."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Quality score: 0.5509"
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Catalog cannot verify: Bengali cultural origin."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: genre (0.20)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Not all recommendations match the requested decade."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Recommendations fall below the quality threshold."
+                },
+                {
+                    "stage": "REFINE",
+                    "message": "Quality checks failed. Trying another strategy."
+                },
+                {
+                    "stage": "ACT",
+                    "message": "Generating recommendations using energy-focused."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Quality score: 0.5509"
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Catalog cannot verify: Bengali cultural origin."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: genre (0.20)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Not all recommendations match the requested decade."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Recommendations fall below the quality threshold."
+                },
+                {
+                    "stage": "FINAL",
+                    "message": "Final strategy: genre-first"
+                },
+                {
+                    "stage": "FINAL",
+                    "message": "Returning best available recommendations with warnings."
+                }
+            ]
+        },
+        {
+            "scenario": "Unavailable Genre",
+            "request": "Recommend blues music.",
+            "expected_quality_pass": false,
+            "baseline_quality": 0.28262857142857145,
+            "baseline_passed": false,
+            "agent_quality": 0.28262857142857145,
+            "agent_passed": false,
+            "quality_change": 0.0,
+            "test_passed": true,
+            "initial_mode": "genre-first",
+            "final_mode": "genre-first",
+            "attempts": 4,
+            "songs_returned": 5,
+            "recommended_titles": [
+                "Storm Runner",
+                "Letters Unsent",
+                "Golden Porch",
+                "After the Goodbye",
+                "Velvet Promises"
+            ],
+            "warnings": [
+                "Catalog cannot verify: blues genre.",
+                "Insufficient match for explicit preference: genre (0.20).",
+                "Recommendations fall below the quality threshold."
+            ],
+            "traces": [
+                {
+                    "stage": "PLAN",
+                    "message": "Interpreting the listening request."
+                },
+                {
+                    "stage": "PLAN",
+                    "message": "Selected strategy: genre-first"
+                },
+                {
+                    "stage": "PLAN",
+                    "message": "The user requested blues music, which maps closest to rock and melancholic moods, though blues is not in the genre list. Genre-first strategy is used to prioritize the requested genre."
+                },
+                {
+                    "stage": "PLAN",
+                    "message": "Explicit preferences: ['genre']"
+                },
+                {
+                    "stage": "PLAN",
+                    "message": "Unsupported requirement: blues genre"
+                },
+                {
+                    "stage": "ACT",
+                    "message": "Generating recommendations using genre-first."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Quality score: 0.2826"
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Catalog cannot verify: blues genre."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: genre (0.20)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Recommendations fall below the quality threshold."
+                },
+                {
+                    "stage": "REFINE",
+                    "message": "Quality checks failed. Trying another strategy."
+                },
+                {
+                    "stage": "ACT",
+                    "message": "Generating recommendations using classic."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Quality score: 0.2766"
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Catalog cannot verify: blues genre."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: genre (0.20)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Recommendations fall below the quality threshold."
+                },
+                {
+                    "stage": "REFINE",
+                    "message": "Quality checks failed. Trying another strategy."
+                },
+                {
+                    "stage": "ACT",
+                    "message": "Generating recommendations using mood-first."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Quality score: 0.2806"
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Catalog cannot verify: blues genre."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: genre (0.20)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Recommendations fall below the quality threshold."
+                },
+                {
+                    "stage": "REFINE",
+                    "message": "Quality checks failed. Trying another strategy."
+                },
+                {
+                    "stage": "ACT",
+                    "message": "Generating recommendations using energy-focused."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Quality score: 0.1238"
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Catalog cannot verify: blues genre."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: genre (0.00)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Recommendations fall below the quality threshold."
+                },
+                {
+                    "stage": "FINAL",
+                    "message": "Final strategy: genre-first"
+                },
+                {
+                    "stage": "FINAL",
+                    "message": "Returning best available recommendations with warnings."
+                }
+            ]
+        },
+        {
+            "scenario": "Happy Pop",
+            "request": "Recommend happy pop music.",
+            "expected_quality_pass": true,
+            "baseline_quality": 0.46617777777777786,
+            "baseline_passed": false,
+            "agent_quality": 0.9544444444444445,
+            "agent_passed": true,
+            "quality_change": 0.4882666666666667,
+            "test_passed": true,
+            "initial_mode": "classic",
+            "final_mode": "classic",
+            "attempts": 4,
+            "songs_returned": 1,
+            "recommended_titles": [
+                "Sunrise City"
+            ],
+            "warnings": [],
+            "traces": [
+                {
+                    "stage": "PLAN",
+                    "message": "Interpreting the listening request."
+                },
+                {
+                    "stage": "PLAN",
+                    "message": "Selected strategy: classic"
+                },
+                {
+                    "stage": "PLAN",
+                    "message": "The user requested happy pop music, so the classic strategy balances the requested genre and mood."
+                },
+                {
+                    "stage": "PLAN",
+                    "message": "Explicit preferences: ['genre', 'mood']"
+                },
+                {
+                    "stage": "ACT",
+                    "message": "Generating recommendations using classic."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Quality score: 0.4662"
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: genre (0.40)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: mood (0.40)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Recommendations fall below the quality threshold."
+                },
+                {
+                    "stage": "REFINE",
+                    "message": "Quality checks failed. Trying another strategy."
+                },
+                {
+                    "stage": "ACT",
+                    "message": "Generating recommendations using genre-first."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Quality score: 0.4717"
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: genre (0.40)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: mood (0.40)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Recommendations fall below the quality threshold."
+                },
+                {
+                    "stage": "REFINE",
+                    "message": "Quality checks failed. Trying another strategy."
+                },
+                {
+                    "stage": "ACT",
+                    "message": "Generating recommendations using mood-first."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Quality score: 0.4717"
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: genre (0.40)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: mood (0.40)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Recommendations fall below the quality threshold."
+                },
+                {
+                    "stage": "REFINE",
+                    "message": "Quality checks failed. Trying another strategy."
+                },
+                {
+                    "stage": "ACT",
+                    "message": "Generating recommendations using energy-focused."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Quality score: 0.4717"
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: genre (0.40)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Insufficient match for explicit preference: mood (0.40)."
+                },
+                {
+                    "stage": "CHECK",
+                    "message": "Recommendations fall below the quality threshold."
+                },
+                {
+                    "stage": "REFINE",
+                    "message": "Testing shorter recommendation lists."
+                },
+                {
+                    "stage": "REFINE",
+                    "message": "Found a satisfactory list of 1 songs."
+                },
+                {
+                    "stage": "FINAL",
+                    "message": "Final strategy: classic"
+                },
+                {
+                    "stage": "FINAL",
+                    "message": "Returning 1 of 5 requested songs to avoid padding the list with unsuitable tracks."
+                }
+            ]
+        }
+    ]
+}
