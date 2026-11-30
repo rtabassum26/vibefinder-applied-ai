@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 
 def run_agent(request, songs, k=5, interpreter=None):
-    """Execute a bounded recommendation and refinement workflow."""
+    """Execute an adaptive, bounded recommendation workflow."""
 
     if type(k) is not int or not 1 <= k <= 20:
         raise ValueError("Recommendation count must be between 1 and 20.")
@@ -32,14 +32,14 @@ def run_agent(request, songs, k=5, interpreter=None):
     traces = []
 
     def record(stage, message):
-        """Record an observable decision or action."""
+        """Record an observable system decision."""
         traces.append({
             "stage": stage,
             "message": message
         })
         logger.info("%s: %s", stage, message)
 
-    # Step 1: Interpret the request and generate a plan.
+    # PLAN: Interpret the user's request.
     record("PLAN", "Interpreting the listening request.")
 
     plan = validate_plan(interpreter(request, songs))
@@ -49,16 +49,24 @@ def run_agent(request, songs, k=5, interpreter=None):
     record("PLAN", f"Selected strategy: {initial_mode}")
     record("PLAN", plan["reason"])
 
-    # Try Gemini's selected strategy first.
+    record(
+        "PLAN",
+        f"Explicit preferences: {plan['explicit_preferences']}"
+    )
+
+    for requirement in plan["unsupported_requirements"]:
+        record("PLAN", f"Unsupported requirement: {requirement}")
+
     modes = [initial_mode] + [
         mode for mode in SCORING_MODES
         if mode != initial_mode
     ]
 
     best_result = None
+    candidates = []
     attempts = 0
 
-    # Step 2: Execute and evaluate the recommendation plan.
+    # ACT and CHECK: Generate and evaluate recommendations.
     for mode in modes:
         attempts += 1
 
@@ -86,7 +94,8 @@ def run_agent(request, songs, k=5, interpreter=None):
             "evaluation": evaluation
         }
 
-        # Prefer passing results, followed by higher quality.
+        candidates.append(candidate)
+
         if best_result is None or (
             evaluation["passed"],
             evaluation["quality"]
@@ -96,23 +105,72 @@ def run_agent(request, songs, k=5, interpreter=None):
         ):
             best_result = candidate
 
-        # Stop once a satisfactory result is found.
         if evaluation["passed"]:
             record("CHECK", "Recommendation quality checks passed.")
             break
 
-        # Step 3: Refine by trying another scoring strategy.
         if attempts < len(modes):
             record(
                 "REFINE",
-                "Quality checks failed. Trying an alternative strategy."
+                "Quality checks failed. Trying another strategy."
             )
 
-    # Step 4: Return the best available result.
-    record(
-        "FINAL",
-        f"Final strategy: {best_result['mode']}"
-    )
+    # REFINE: Consider shorter lists when full lists fail.
+    if (
+        not best_result["evaluation"]["passed"]
+        and not plan["unsupported_requirements"]
+    ):
+        record(
+            "REFINE",
+            "Testing shorter recommendation lists."
+        )
+
+        maximum_size = max(
+            len(candidate["recommendations"])
+            for candidate in candidates
+        )
+
+        for size in range(maximum_size - 1, 0, -1):
+            passing_candidates = []
+
+            for candidate in candidates:
+                shortened = candidate["recommendations"][:size]
+
+                evaluation = evaluate_recommendations(
+                    plan, shortened, songs
+                )
+
+                if evaluation["passed"]:
+                    passing_candidates.append({
+                        "mode": candidate["mode"],
+                        "recommendations": shortened,
+                        "evaluation": evaluation
+                    })
+
+            if passing_candidates:
+                best_result = max(
+                    passing_candidates,
+                    key=lambda item: item["evaluation"]["quality"]
+                )
+
+                record(
+                    "REFINE",
+                    f"Found a satisfactory list of {size} songs."
+                )
+
+                break
+
+    # FINAL: Report the selected result and its limitations.
+    record("FINAL", f"Final strategy: {best_result['mode']}")
+
+    returned_count = len(best_result["recommendations"])
+
+    if returned_count < k:
+        record(
+            "FINAL",
+            f"Returning {returned_count} of {k} requested songs "
+            "to avoid padding the list with unsuitable tracks."
+        )
 
     if not best_result["evaluation"]["passed"]:
         record(

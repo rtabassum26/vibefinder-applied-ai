@@ -1,13 +1,17 @@
-"""Evaluate recommendation quality and identify limitations."""
+"""Evaluate recommendations against explicit and inferred preferences."""
 
 from statistics import mean
 
+from .recommender import feature_matches
+from .scoring_modes import FEATURES
+
 
 QUALITY_THRESHOLD = 0.65
+EXPLICIT_THRESHOLD = 0.70
 
 
 def evaluate_recommendations(plan, recommendations, songs):
-    """Measure how closely recommendations match the user's preferences."""
+    """Measure alignment and identify unmet requirements."""
 
     if not recommendations:
         return {
@@ -19,69 +23,75 @@ def evaluate_recommendations(plan, recommendations, songs):
 
     selected = [song for song, _, _ in recommendations]
 
-    # Evaluate categorical preference matches.
-    genre_match = mean(
-        song["genre"].casefold() == plan["genre"].casefold()
-        for song in selected
-    )
+    explicit = set(plan["explicit_preferences"])
 
-    mood_match = mean(
-        song["mood"].casefold() == plan["mood"].casefold()
-        for song in selected
-    )
+    inferred = set(FEATURES) - explicit
 
-    # Evaluate numerical preference matches.
-    energy_match = mean(
-        1 - abs(song["energy"] - plan["energy"])
+    # Reuse the original feature similarity calculations.
+    matches = [
+        feature_matches(plan, song, advanced=True)
         for song in selected
-    )
-
-    instrumental_match = mean(
-        1 - abs(
-            song["instrumentalness"]
-            - plan["target_instrumentalness"]
-        )
-        for song in selected
-    )
+    ]
 
     metrics = {
-        "genre_match": genre_match,
-        "mood_match": mood_match,
-        "energy_match": energy_match,
-        "instrumental_match": instrumental_match
+        feature: mean(match[feature] for match in matches)
+        for feature in FEATURES
     }
 
-    # Use the same evaluation weights for every scoring strategy.
-    quality = (
-        0.20 * genre_match
-        + 0.25 * mood_match
-        + 0.30 * energy_match
-        + 0.25 * instrumental_match
-    )
+    # Explicit user requirements receive greater importance.
+    if explicit and inferred:
+        quality = (
+            0.80 * mean(metrics[f] for f in sorted(explicit))
+            + 0.20 * mean(metrics[f] for f in sorted(inferred))
+        )
+
+    else:
+        quality = mean(metrics.values())
 
     warnings = []
 
-    available_genres = {
-        song["genre"].casefold() for song in songs
-    }
-
-    available_moods = {
-        song["mood"].casefold() for song in songs
-    }
-
-    if plan["genre"].casefold() not in available_genres:
-        warnings.append("Requested genre is unavailable in the catalog.")
-
-    if plan["mood"].casefold() not in available_moods:
-        warnings.append("Requested mood is unavailable in the catalog.")
-
-    if energy_match < 0.70:
-        warnings.append("Recommendations differ from the target energy.")
-
-    if instrumental_match < 0.70:
+    # Identify requirements the dataset cannot verify.
+    for requirement in plan["unsupported_requirements"]:
         warnings.append(
-            "Recommendations differ from the target instrumentalness."
+            f"Catalog cannot verify: {requirement}."
         )
+
+    # Identify unavailable explicitly requested categories.
+    for feature in ("genre", "mood"):
+        available = {
+            song[feature].strip().casefold()
+            for song in songs
+        }
+
+        if (
+            feature in explicit
+            and plan[feature].strip().casefold() not in available
+        ):
+            warnings.append(
+                f"Requested {feature} is unavailable in the catalog."
+            )
+
+    # Independently validate each explicit preference.
+    for feature in sorted(explicit):
+        if metrics[feature] < EXPLICIT_THRESHOLD:
+            warnings.append(
+                f"Insufficient match for explicit preference: "
+                f"{feature} ({metrics[feature]:.2f})."
+            )
+
+    # A specifically requested decade requires an exact match.
+    if "release_decade" in explicit:
+        exact_decade_match = mean(
+            song["release_decade"] == plan["preferred_decade"]
+            for song in selected
+        )
+
+        metrics["exact_decade_match"] = exact_decade_match
+
+        if exact_decade_match < 1.0:
+            warnings.append(
+                "Not all recommendations match the requested decade."
+            )
 
     if quality < QUALITY_THRESHOLD:
         warnings.append(
